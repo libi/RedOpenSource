@@ -1,0 +1,4 @@
+*.webp binary
+*.glb binary
+*.mix binary
+*.ini text eol=lf
