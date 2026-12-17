@@ -1,6 +1,6 @@
 # 赤色开源 mod / RedOpenSource
 
-一套**完全原创**的 2D 图片与 3D 模型美术资源：阵营建筑、车辆、步兵、民用建筑、六种地形、特效、图标，以及机械金属风格的局内界面。
+一套**完全原创**的 2D 图片与 3D 模型美术资源：阵营建筑、车辆、步兵、民用建筑、六种地形、特效、图标，以及机械金属风格的局内界面；另有三个阵营各一个可建造的超级单位。
 
 本 mod 是为 **VERA20K 国服联机平台 [ra20k.com](https://ra20k.com)** 制作的，**专属适配 [VERA20K 引擎](https://github.com/YuriPlanet/vera20k)**（依赖引擎的图片 / 3D 模型美术支持），在 ra20k.com 上可以直接联机使用。现在把美术部分开源出来，供大家学习、修改和二创。
 
@@ -24,6 +24,7 @@
 | 地形 | 温带、雪地、城市、新城市、沙漠、月球共六种地形的全部地块，另有墙、桥、树、矿等 |
 | 图标 | 169 张建造栏图标（含精英版） |
 | 界面 | 机械金属风格的侧边栏、光标、电力条等，打包为 `expandmd97.mix` |
+| 超级单位 | 盟军「日蚀号空天母舰」（带 6 架舰载机）、苏联「雷神要塞」、尤里「心灵方舟」：3D 模型、建造栏图标和专属特效（灵能冲击环、等离子爆炸、电弧爆炸），见下文「超级单位」 |
 
 所有彩色图片都是**无损 WebP**（由原始 PNG 无损转换，像素、帧数、帧间隔完全一致）；阵营色遮罩 `*.mask.webp` 只保留引擎实际读取的三类（阵营色 / 自发光 / 普通）。
 
@@ -31,7 +32,7 @@
 
 ```
 mod/            素材本体：WebP 图片、GLB 模型、expandmd97.mix、mod.ini
-ini-overlay/    7 份 INI 覆盖文件：只含本 mod 新增或修改的键
+ini-overlay/    8 份 INI 覆盖文件：7 份美术 + rulesmd.ini（超级单位），只含本 mod 新增或修改的键
 tools/          merge_ini.py：把覆盖文件合并到你自己的 INI 上
 screenshots/    README 用的截图
 LICENSE         CC BY-NC-SA 4.0 全文
@@ -42,15 +43,27 @@ LICENSE         CC BY-NC-SA 4.0 全文
 本仓库**不含**原版游戏的任何文件，需要你自己有一份《红色警戒 2：尤里的复仇》。
 
 1. 把 `mod/` 里的全部文件复制到游戏目录（或 VERA20K 启动器的 Mod 目录）。
-2. 从你自己的游戏里取出 `artmd.ini`、`temperatmd.ini`、`snowmd.ini`、`urbanmd.ini`、`urbannmd.ini`、`lunarmd.ini`、`desertmd.ini`（在 `ra2md.mix` 里的 `localmd.mix` 中，可以用 XCC Mixer 等工具提取），放进一个文件夹，例如 `retail-ini/`。
+2. 从你自己的游戏里取出 `rulesmd.ini`、`artmd.ini`、`temperatmd.ini`、`snowmd.ini`、`urbanmd.ini`、`urbannmd.ini`、`lunarmd.ini`、`desertmd.ini`（在 `ra2md.mix` 里的 `localmd.mix` 中，可以用 XCC Mixer 等工具提取），放进一个文件夹，例如 `retail-ini/`。
 3. 运行合并脚本（只需要 Python 3，无第三方依赖）：
 
    ```
    python3 tools/merge_ini.py --retail retail-ini --out merged-ini
    ```
 
-   它会把 `ini-overlay/` 里的新增键写进你的 INI，其余内容逐字节保持不变。
-4. 把 `merged-ini/` 里的 7 个 INI 也放进游戏目录，覆盖原来的。
+   它会把 `ini-overlay/` 里的新增键写进你的 INI（类型列表里的 `+=名字` 会接到原列表末尾并编号），其余内容逐字节保持不变。
+4. 把 `merged-ini/` 里的 8 个 INI 也放进游戏目录，覆盖原来的。
+
+## 超级单位
+
+| 单位 | 阵营 | 前提建筑 | 武器 |
+|---|---|---|---|
+| 日蚀号空天母舰 `ECLIPSE` | 盟军 | 作战实验室、空指部 | 放出 6 架舰载机（`ECFTR`，青色激光 + 等离子爆炸）；攻击建筑时改用舰腹光束 |
+| 雷神要塞 `THOR` | 苏联 | 作战实验室 | 特斯拉线圈塔，一次三道闪电，每道带范围伤害和电弧爆炸 |
+| 心灵方舟 `PSIARK` | 尤里 | 尤里实验室 | 紫色灵能光束，落点放出一圈灵能冲击波，范围伤害 |
+
+- 每方最多同时一台，造价 5000，在战车工厂建造。数值在 `ini-overlay/rulesmd.ini`，可以按需要改。
+- 名字在 `mod/strings.ini`（UTF-8，客户端文本）。不依赖 Ares；激光用原版粗细。
+- 宣传视频里成片洗地的连续大招是录制时用 Wasm 脚本导播出来的演示，不在本仓库的规则里。
 
 本 mod 专为 [VERA20K 引擎](https://github.com/YuriPlanet/vera20k) 适配：它依赖引擎的图片 / 3D 模型美术支持（`Picture=`、`Model=` 等键，见引擎仓库的 `docs/picture-model-art.md`），原版引擎和其他修改版引擎不能直接加载。素材的画布尺寸、帧数、文件名都和原版一致，不需要改引擎的加载逻辑。要联机游玩，直接上 [ra20k.com](https://ra20k.com) 即可。
 
@@ -81,5 +94,6 @@ LICENSE         CC BY-NC-SA 4.0 全文
 **RedOpenSource** is a fully original set of 2D pictures and 3D models (faction buildings, vehicles, infantry, civilian buildings, six terrain theaters, effects, cameo icons and a mechanical-metal in-game interface) made for the Chinese online platform [ra20k.com](https://ra20k.com) and written specifically for the [VERA20K engine](https://github.com/YuriPlanet/vera20k). It relies on the engine's picture / 3D-model art support and does not load in the original game or other engines.
 
 - Author: Baicai / VERA20K team. License: **CC BY-NC-SA 4.0** (see [LICENSE](LICENSE)).
-- `mod/` holds the art (lossless WebP, GLB, `expandmd97.mix`); `ini-overlay/` holds only the INI keys this mod adds or changes, so no game text is redistributed. Run `tools/merge_ini.py --retail <your own INIs> --out <dir>` to apply them to INIs from your own copy of the game.
+- `mod/` holds the art (lossless WebP, GLB, `expandmd97.mix`); `ini-overlay/` holds only the INI keys this mod adds or changes, so no game text is redistributed. Run `tools/merge_ini.py --retail <your own INIs> --out <dir>` to apply them to INIs from your own copy of the game (`rulesmd.ini` included: `+=NAME` lines append to type lists).
+- Three buildable super units, one per side: the Allied Eclipse carrier (`ECLIPSE`, launches six `ECFTR` fighters), the Soviet Thor fortress (`THOR`, triple Tesla bolts with splash) and the Yuri Psi Ark (`PSIARK`, psychic lance with a shockwave ring). Rules in `ini-overlay/rulesmd.ini`, names in `mod/strings.ini`; no Ares needed.
 - Not affiliated with or endorsed by Electronic Arts. You need your own copy of the original game.
